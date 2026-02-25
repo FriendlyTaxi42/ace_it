@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AceIt — Background Noise</title>
+  <link rel="stylesheet" href="mainmenu.css" />
+  <style>
+    .content { max-width:720px; margin:28px auto; padding:20px; border-radius:10px; background:#fff; }
+    .brand h1{margin:0;font-size:24px}
+    .muted { color:#6b7280; font-size:13px; text-align:center; margin-bottom:8px; }
+    .controls-row { display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; margin-bottom:12px; }
+    input[type="url"]{ padding:8px 10px; border-radius:8px; border:1px solid rgba(15,23,42,0.06); min-width:320px; }
+    button { padding:8px 10px; border-radius:8px; border:1px solid rgba(15,23,42,0.06); background:transparent; cursor:pointer; }
+    .presets { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:12px; }
+    .track-list { list-style:none; padding:0; margin:12px 0 0 0; }
+
+    .track {
+      display:flex;
+      gap:12px;
+      align-items:center;
+      padding:12px;
+      border-radius:8px;
+      margin-bottom:10px;
+      background: #FFEB99; 
+      color:#0f172a;
+      box-shadow: 0 6px 16px rgba(2,6,23,0.03);
+      border: none;
+    }
+    .track .meta { flex:1; min-width:0; }
+    .track .title {
+      font-size:18px;              
+      font-weight:700;
+      color:#0f172a;
+      margin-bottom:6px;
+      white-space:normal;          
+      word-break:break-word;
+    }
+    .track .subtitle {
+      font-size:13px;
+      color: rgba(15,23,42,0.75);
+      margin-bottom:6px;
+    }
+    .track .controls { display:flex; gap:8px; align-items:center; flex-shrink:0; }
+    input[type="range"] { width:110px; }
+    .small { font-size:13px; color:#374151; }
+    .hint { font-size:12px; color:#9ca3af; text-align:center; margin-top:8px; }
+    .player-iframe { width:1px; height:1px; position:absolute; left:-10000px; top:auto; overflow:hidden; }
+    .track button { background:#f5bd4e; border-radius:8px; padding:8px 10px; border:0; cursor:pointer; font-weight:600; }
+    .track button:active{ transform:translateY(1px); }
+  </style>
+</head>
+<body>
+<header class="site-header" role="banner">
+    <div class="header-inner">
+      <div class="page-select-wrap" style="margin-right:12px;">
+        <label for="pageSelect" class="visually-hidden">Navigate</label>
+        <select id="pageSelect" aria-label="Navigate to page">
+          <option value="index.html">Home</option>
+          <option value="timers.html">Study Timer</option>
+          <option value="reminders.html">Reminders</option>
+          <option value="goals.html">Goals</option>
+          <option value="backgroundnoise.html" selected>Background Noise</option>
+        </select>
+      </div>
+
+      <div class="brand">
+        <img class="logo" src="logo.png" alt="AceIt logo" />
+        <div class="brand-text">
+          <h1 class="brand-title">AceIt</h1>
+          <div class="brand-sub">The Study App of Your Dreams</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+<main class="content" role="main" aria-labelledby="bgHeading" style="background-color: #f5bd4e;">
+  <h2 id="bgHeading" style="margin:0 0 8px 0;font-size:50px; color: black">Background Noise</h2>
+  <h2 style="font-size:25px; color: black">Choose a preset or paste a YouTube link. You can add multiple tracks to layer audio.</h2>
+
+  <div class="controls-row" aria-hidden="false">
+    <input style="font-size:25px;" id="videoUrl" type="url" placeholder="Paste YouTube link or ID" aria-label="Video URL or ID" />
+    <button style="font-size:20px; background-color: #FFEB99" id="addBtn">Add</button>
+    <button style="font-size:20px; background-color: #FFEB99" id="playAllBtn">Play all</button>
+    <button style="font-size:20px; background-color: #FFEB99" id="pauseAllBtn">Pause all</button>
+    <button style="font-size:20px; background-color: #FFEB99" id="stopAllBtn">Remove all</button>
+  </div>
+
+  <div class="presets" aria-hidden="false">
+    <button class="preset" data-id="CFGLoQIhmow" title="Lo-fi hip hop"style="font-size:20px; background-color: #FFEB99">Lo‑fi beats</button>
+    <button class="preset" data-id="__QZGeIH1ZA" title="Rain sounds"style="font-size:20px; background-color: #FFEB99">Rain</button>
+    <button class="preset" data-id="PRAGLqfNK1o" title="Coffee shop"style="font-size:20px; background-color: #FFEB99">Coffee shop</button>
+    <button class="preset" data-id="nMfPqeZjc2c" title="White noise"style="font-size:20px; background-color: #FFEB99">White noise</button>
+  </div>
+
+  <ul id="tracks" class="track-list" aria-live="polite"></ul>
+
+  <div style="font-size:20px; color: black" class="hint">Tip: add one track first and press Play to allow audio autoplay in your browser. Then add more and adjust volumes.</div>
+</main>
+
+<footer class="site-footer" role="contentinfo">
+    <div class="container footer-inner">
+      <div class="devs">
+        <strong><h2> Developers </h2></strong>
+        <div><h2>Group 9 — Amanda, Lucas, Abhinav</h2></div>
+      </div>
+      <div class="contact">
+        <strong><h2> Email </h2></strong>
+        <div><h2> <a href="mailto:you@example.com">you@example.com</a> </h2></div>
+      </div>
+      <div class="copyright">
+        <h3>&copy; AceIt — Built for BHSS Hackathon 2026</h3>
+      </div>
+    </div>
+  </footer>
+
+<div id="playerContainer" aria-hidden="true"></div>
+
+<script>
+(function(){
+  const addBtn = document.getElementById('addBtn');
+  const urlInput = document.getElementById('videoUrl');
+  const tracksEl = document.getElementById('tracks');
+  const playerContainer = document.getElementById('playerContainer');
+  const playAllBtn = document.getElementById('playAllBtn');
+  const pauseAllBtn = document.getElementById('pauseAllBtn');
+  const stopAllBtn = document.getElementById('stopAllBtn');
+
+  document.querySelectorAll('.preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      urlInput.value = btn.dataset.id;
+      addTrackFromInput();
+    });
+  });
+
+  addBtn.addEventListener('click', addTrackFromInput);
+  urlInput.addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); addTrackFromInput(); }});
+  playAllBtn.addEventListener('click', () => players.forEach(p=> tryPlay(p)));
+  pauseAllBtn.addEventListener('click', () => players.forEach(p=> tryPause(p)));
+  stopAllBtn.addEventListener('click', removeAllTracks);
+
+  function parseYouTubeId(input){
+    if(!input) return null;
+    input = input.trim();
+    const idMatch = input.match(/^[a-zA-Z0-9_-]{8,}$/);
+    if(idMatch) return idMatch[0];
+    const reg = [
+      /youtu\.be\/([a-zA-Z0-9_-]{8,})/,
+      /v=([a-zA-Z0-9_-]{8,})/,
+      /\/embed\/([a-zA-Z0-9_-]{8,})/,
+      /youtube\.com\/shorts\/([a-zA-Z0-9_-]{8,})/
+    ];
+    for(const r of reg){
+      const m = input.match(r);
+      if(m) return m[1];
+    }
+    return null;
+  }
+
+  let players = [];
+  let ytReady = false;
+  let queued = [];
+
+  const tag = document.createElement('script');
+  tag.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(tag);
+
+  window.onYouTubeIframeAPIReady = function(){
+    ytReady = true;
+    queued.forEach(q => createPlayerNow(q.videoId, q.opts));
+    queued = [];
+  };
+
+  function addTrackFromInput(){
+    const id = parseYouTubeId(urlInput.value);
+    if(!id){
+      urlInput.classList.add('invalid');
+      setTimeout(()=>urlInput.classList.remove('invalid'),800);
+      return;
+    }
+    urlInput.value = '';
+    createOrQueuePlayer(id);
+  }
+
+  function createOrQueuePlayer(videoId){
+    if(!ytReady){
+      queued.push({ videoId });
+      createTrackNode({ videoId, pending:true });
+    } else {
+      createPlayerNow(videoId);
+    }
+  }
+
+  function createPlayerNow(videoId, opts = {}){
+    const uid = 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+    const nodeObj = createTrackNode({ id: uid, videoId });
+    const iframeWrap = document.createElement('div');
+    iframeWrap.id = 'player-' + uid;
+    iframeWrap.className = 'player-iframe';
+    playerContainer.appendChild(iframeWrap);
+
+    const player = new YT.Player(iframeWrap.id, {
+      height: '1', width: '1',
+      videoId: videoId,
+      playerVars: {
+        autoplay: 0,
+        controls: 0,
+        modestbranding: 1,
+        rel: 0,
+        playsinline: 1,
+        iv_load_policy: 3
+      },
+      events: {
+        onReady: (e) => {
+          try { e.target.setVolume(60); } catch(e){}
+          const entry = players.find(p => p.id === uid);
+          if(entry){
+            try { entry.state = entry.player.getPlayerState(); } catch(e){}
+
+            try {
+              const data = e.target.getVideoData && e.target.getVideoData();
+              const titleText = (data && data.title) ? data.title : videoId;
+              if(entry.node && entry.node.title) entry.node.title.textContent = titleText;
+            } catch(err){}
+            updateTrackControls(entry);
+          }
+        },
+        onStateChange: (e) => {
+          const entry = players.find(p => p.id === uid);
+          if(!entry) return;
+          entry.state = e.data;
+          updateTrackControls(entry);
+        }
+      }
+    });
+
+    const entry = { id: uid, videoId, player, node: nodeObj, state: null };
+    players.push(entry);
+    wireNodeControls(entry);
+  }
+
+  function createTrackNode({ id = 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6), videoId, pending=false }){
+    const li = document.createElement('li');
+    li.className = 'track';
+    li.dataset.id = id;
+
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    const title = document.createElement('div');
+    title.className = 'title';
+    title.textContent = pending ? `Pending • ${videoId}` : `${videoId}`;
+    meta.appendChild(title);
+
+    const subtitle = document.createElement('div');
+    subtitle.className = 'subtitle';
+    subtitle.textContent = pending ? 'Loading…' : 'Added';
+    meta.appendChild(subtitle);
+
+    const controls = document.createElement('div');
+    controls.className = 'controls';
+
+    const playBtn = document.createElement('button');
+    playBtn.textContent = 'Play';
+    playBtn.title = 'Play/Pause';
+    playBtn.className = 'playBtn';
+
+    const vol = document.createElement('input');
+    vol.type = 'range';
+    vol.min = 0; vol.max = 100; vol.value = 60;
+    vol.title = 'Volume';
+
+    const muteBtn = document.createElement('button');
+    muteBtn.textContent = 'Mute';
+    muteBtn.className = 'muteBtn';
+
+    const removeBtn = document.createElement('button');
+    removeBtn.textContent = 'Remove';
+    removeBtn.className = 'removeBtn';
+
+    controls.appendChild(playBtn);
+    controls.appendChild(vol);
+    controls.appendChild(muteBtn);
+    controls.appendChild(removeBtn);
+
+    li.appendChild(meta);
+    li.appendChild(controls);
+    tracksEl.appendChild(li);
+
+    return { li, title, subtitle, playBtn, vol, muteBtn, removeBtn };
+  }
+
+  function wireNodeControls(entry){
+    let nodeObj = entry.node;
+    if(!nodeObj || !nodeObj.li){
+      const nodeRef = Array.from(tracksEl.children).find(n => {
+        const vid = n.querySelector('.title')?.textContent || '';
+        return vid.includes(entry.videoId) || n.dataset.id === entry.id;
+      });
+      if(nodeRef){
+        const title = nodeRef.querySelector('.title');
+        const subtitle = nodeRef.querySelector('.subtitle');
+        const playBtn = nodeRef.querySelector('button:nth-of-type(1)');
+        const vol = nodeRef.querySelector('input[type="range"]');
+        const muteBtn = nodeRef.querySelector('button:nth-of-type(2)');
+        const removeBtn = nodeRef.querySelector('button:nth-of-type(3)');
+        nodeObj = { li: nodeRef, title, subtitle, playBtn, vol, muteBtn, removeBtn };
+        entry.node = nodeObj;
+        nodeObj.title.textContent = entry.videoId;
+      } else {
+        entry.node = createTrackNode({ id: entry.id, videoId: entry.videoId });
+        nodeObj = entry.node;
+      }
+    }
+
+    nodeObj.playBtn.addEventListener('click', () => {
+      togglePlay(entry);
+    });
+    nodeObj.vol.addEventListener('input', (e) => {
+      const v = Number(e.target.value);
+      if(entry.player && typeof entry.player.setVolume === 'function') entry.player.setVolume(v);
+      nodeObj.muteBtn.textContent = v === 0 ? 'Unmute' : 'Mute';
+    });
+    nodeObj.muteBtn.addEventListener('click', () => {
+      if(!entry.player) return;
+      try {
+        if(entry.player.isMuted()) { entry.player.unMute(); nodeObj.muteBtn.textContent = 'Mute'; }
+        else { entry.player.mute(); nodeObj.muteBtn.textContent = 'Unmute'; }
+      } catch(e){}
+    });
+    nodeObj.removeBtn.addEventListener('click', () => removeTrack(entry.id));
+  }
+
+  function tryPlay(entry){
+    if(!entry.player) return;
+    try {
+      entry.player.playVideo();
+      try { entry.state = entry.player.getPlayerState(); } catch(e){}
+      updateTrackControls(entry);
+    } catch(e){}
+  }
+  function tryPause(entry){
+    if(!entry.player) return;
+    try {
+      entry.player.pauseVideo();
+      try { entry.state = entry.player.getPlayerState(); } catch(e){}
+      updateTrackControls(entry);
+    } catch(e){}
+  }
+
+  function togglePlay(entry){
+    if(!entry.player) return;
+    let st = null;
+    try { st = entry.player.getPlayerState(); } catch(e){}
+    if(st === 1){
+      tryPause(entry);
+    } else {
+      tryPlay(entry);
+    }
+  }
+
+  function updateTrackControls(entry){
+    if(!entry.node) return;
+    let st = entry.state;
+    if(st == null && entry.player && typeof entry.player.getPlayerState === 'function'){
+      try { st = entry.player.getPlayerState(); entry.state = st; } catch(e){}
+    }
+    if(entry.node.playBtn) entry.node.playBtn.textContent = st === 1 ? 'Pause' : 'Play';
+    // if player available, refresh title in case it became available late
+    try {
+      const data = entry.player && entry.player.getVideoData && entry.player.getVideoData();
+      if(data && data.title && entry.node && entry.node.title) entry.node.title.textContent = data.title;
+      if(entry.node && entry.node.subtitle && entry.player) entry.node.subtitle.textContent = entry.player.getVideoData?.().author || 'YouTube';
+    } catch(e){}
+  }
+
+  function removeTrack(id){
+    const idx = players.findIndex(p => p.id === id);
+    if(idx !== -1){
+      const p = players[idx];
+      try { p.player.destroy(); } catch(e){}
+      if(p.node && p.node.li) p.node.li.remove();
+      const iframe = document.getElementById('player-' + id);
+      if(iframe) iframe.remove();
+      players.splice(idx,1);
+    } else {
+      const el = Array.from(tracksEl.children).find(n => n.dataset.id === id);
+      if(el) el.remove();
+    }
+  }
+
+  function removeAllTracks(){
+    players.forEach(p => {
+      try { p.player.destroy(); } catch(e){}
+    });
+    players = [];
+    tracksEl.innerHTML = '';
+    playerContainer.innerHTML = '';
+  }
+
+  window.aceitAudio = {
+    add: createOrQueuePlayer,
+    list: () => players.map(p => ({id:p.id, videoId:p.videoId})),
+    remove: removeTrack,
+    removeAll: removeAllTracks
+  };
+})();
+</script>
+
+<script>
+  window.addEventListener('load', () => {
+    history.replaceState(null, null, window.location.href.split('#')[0]);
+    window.scrollTo(0, 0);
+  });
+</script>
+
+<script>
+  (function(){
+      const sel = document.getElementById('pageSelect');
+      sel.addEventListener('change', (e) => {
+        const v = e.target.value;
+        if(!v) return;
+        window.location.href = v;
+      });
+    })();
+</script>
+</body>
+</html>

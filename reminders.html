@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AceIt — Reminders</title>
+  <link rel="stylesheet" href="mainmenu.css" />
+  <style>
+    .content { max-width:720px; margin:28px auto; padding:20px; border-radius:10px; background:#fff; }
+    .brand h1{margin:0;font-size:24px}
+
+    .controls { display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; margin-bottom:12px; }
+    input[type="text"], input[type="datetime-local"]{ padding:10px 12px; border-radius:8px; border:1px solid rgba(15,23,42,0.06); min-width:200px; font-size:18px; }
+    .small { font-size:14px; color:#374151; }
+    button { padding:10px 12px; border-radius:8px; border:0; cursor:pointer; font-size:16px; font-weight:600; }
+    ul.reminder-list { list-style:none; padding:0; margin:10px 0 24px 0; }
+
+    
+    li.reminder {
+      display:flex;
+      gap:14px;
+      align-items:center;
+      padding:14px;
+      border-radius:10px;
+      margin-bottom:12px;
+      background: #FFEB99; 
+      color: #0f172a;
+      box-shadow: 0 6px 18px rgba(2,6,23,0.03);
+    }
+
+    .rem-main { flex:1; min-width:0; }
+    .rem-title {
+      font-weight:700;
+      color:#0f172a;
+      margin-bottom:6px;
+      font-size:20px; 
+      line-height:1.15;
+      word-break:break-word;
+    }
+    .rem-meta {
+      color:#0f172a;
+      font-size:15px;
+      margin-bottom:8px;
+      opacity:0.9;
+    }
+
+    .progress-wrap { width:100%; background:rgba(15,23,42,0.06); border-radius:999px; height:12px; overflow:hidden; margin-top:8px; }
+    .progress-bar { height:100%; background:#3b82f6; width:0%; transition:width 300ms linear; }
+
+    .rem-controls { display:flex; gap:8px; align-items:center; }
+
+    .rem-controls button {
+      padding:8px 12px;
+      border-radius:8px;
+      border:0;
+      background: #f5bd4e;
+      color:#0f172a;
+      font-size:15px;
+      cursor:pointer;
+      box-shadow: 0 6px 16px rgba(2,6,23,0.06);
+    }
+    .rem-controls button:active{ transform:translateY(1px); }
+
+    .delete {
+      background:#ef4444;
+      color:#fff;
+      padding:8px 12px;
+      border-radius:8px;
+      border:0;
+      cursor:pointer;
+      font-size:15px;
+    }
+
+    .toast-wrap { position:fixed; right:18px; bottom:18px; display:flex; flex-direction:column; gap:8px; z-index:9999; }
+    .toast { background:#111827; color:#fff; padding:10px 12px; border-radius:8px; box-shadow:0 6px 20px rgba(2,6,23,0.25); font-size:13px; max-width:320px; }
+
+    .warning-chips { display:flex; gap:6px; flex-wrap:wrap; margin-left:6px; }
+    .chip { padding:6px 8px; border-radius:999px; border:1px solid rgba(15,23,42,0.04); font-size:13px; color:#374151; background:transparent; }
+    label.inline { display:inline-flex; align-items:center; gap:8px; color:#374151; font-size:18px; }
+  </style>
+</head>
+<body>
+<header class="site-header" role="banner">
+    <div class="header-inner">
+      <div class="page-select-wrap" style="margin-right:12px;">
+        <label for="pageSelect" class="visually-hidden">Navigate</label>
+        <select id="pageSelect" aria-label="Navigate to page">
+          <option value="index.html">Home</option>
+          <option value="timers.html">Study Timer</option>
+          <option value="reminders.html" selected>Reminders</option>
+          <option value="goals.html">Goals</option>
+          <option value="backgroundnoise.html">Background Noise</option>
+        </select>
+      </div>
+
+      <div class="brand">
+        <img class="logo" src="logo.png" alt="AceIt logo" />
+        <div class="brand-text">
+          <h1 class="brand-title">AceIt</h1>
+          <div class="brand-sub">The Study App of Your Dreams</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+<main class="content" role="main" aria-labelledby="remHeading" style="background-color: #f5bd4e;">
+  <h2 id="remHeading" style="margin:0 0 8px 0;font-size:50px">Reminders</h2>
+  <p style="font-size:25px; color: black">Add reminders with a date/time. Set pre-warnings (days before). You will receive on-screen alerts and optional desktop notifications.</p>
+
+  <form id="remForm" class="controls" onsubmit="return false" aria-label="Add reminder">
+    <input style="font-size:20px;" id="remTitle" type="text" placeholder="Reminder title (e.g. Submit assignment)" aria-label="Reminder title" />
+    <input style="font-size:20px;" id="remWhen" type="datetime-local" aria-label="Reminder date and time" />
+    <div class="warning-chips" aria-hidden="false">
+      <label style="font-size:20px" class="inline"><input type="checkbox" value="7" class="preWarn" />7d</label>
+      <label style="font-size:20px" class="inline"><input type="checkbox" value="3" class="preWarn" />3d</label>
+      <label style="font-size:20px" class="inline"><input type="checkbox" value="1" class="preWarn" />1d</label>
+      <label style="font-size:20px" class="inline"><input type="checkbox" value="0" class="preWarn" />On due</label>
+    </div>
+    <button style="font-size:20px; background-color: #FFEB99" id="addRemBtn">Add</button>
+    <button style="font-size:20px; background-color: #FFEB99" id="enableNotifBtn" type="button">Enable notifications</button>
+    <button style="font-size:20px; background-color: #FFEB99" id="clearAllBtn" type="button">Clear all</button>
+  </form>
+
+  <ul id="reminders" class="reminder-list" aria-live="polite"></ul>
+</main>
+
+<footer class="site-footer" role="contentinfo">
+    <div class="container footer-inner">
+      <div class="devs">
+        <strong><h2> Developers </h2></strong>
+        <div><h2>Group 9 — Amanda, Lucas, Abhinav</h2></div>
+      </div>
+      <div class="contact">
+        <strong><h2> Email </h2></strong>
+        <div><h2> <a href="mailto:you@example.com">you@example.com</a> </h2></div>
+      </div>
+      <div class="copyright">
+        <h3>&copy; AceIt — Built for BHSS Hackathon 2026</h3>
+      </div>
+    </div>
+  </footer>
+
+<div class="toast-wrap" id="toasts" aria-hidden="true"></div>
+
+<script>
+<!-- ...existing code... -->
+(function(){
+  const STORAGE = 'aceit.reminders.v1';
+  const remListEl = document.getElementById('reminders');
+  const remTitle = document.getElementById('remTitle');
+  const remWhen = document.getElementById('remWhen');
+  const addBtn = document.getElementById('addRemBtn');
+  const enableNotifBtn = document.getElementById('enableNotifBtn');
+  const clearAllBtn = document.getElementById('clearAllBtn');
+  const toasts = document.getElementById('toasts');
+
+  let reminders = []; 
+  let tickInterval = null;
+
+  function save(){ localStorage.setItem(STORAGE, JSON.stringify(reminders)); }
+  function load(){
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE) || '[]');
+      if(Array.isArray(raw)) reminders = raw.map(r => {
+        r.createdAt = r.createdAt || Date.now();
+        r.triggered = r.triggered || { days: [] };
+        r.notified = !!r.notified;
+        return r;
+      });
+    } catch(e){ reminders = []; }
+  }
+
+  function uid(){ return 'r_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+  function humanTime(ms){
+    if(ms <= 0) return 'Due';
+    const s = Math.floor(ms / 1000);
+    const days = Math.floor(s / 86400); const hrs = Math.floor((s % 86400)/3600);
+    const mins = Math.floor((s % 3600)/60); const secs = s % 60;
+    if(days>0) return `${days}d ${hrs}h`;
+    if(hrs>0) return `${hrs}h ${mins}m`;
+    if(mins>0) return `${mins}m ${secs}s`;
+    return `${secs}s`;
+  }
+
+  function addToast(text, timeout = 6500){
+    const d = document.createElement('div');
+    d.className = 'toast';
+    d.textContent = text;
+    toasts.appendChild(d);
+    toasts.style.display = 'flex';
+    setTimeout(()=> { d.remove(); if(!toasts.children.length) toasts.style.display = 'none'; }, timeout);
+  }
+
+  function requestNotifications(){
+    if(!('Notification' in window)) { addToast('Notifications not supported in this browser.'); return; }
+    if(Notification.permission === 'granted'){ addToast('Notifications already enabled.'); return; }
+    Notification.requestPermission().then(p => {
+      addToast(p === 'granted' ? 'Notifications enabled.' : 'Notifications denied.');
+    });
+  }
+
+  function triggerAlert(rem, type, label){
+    const title = rem.title || 'Reminder';
+    const msg = type === 'due' ? `${title} — due now` : `${title} — ${label} before`;
+    if(window.Notification && Notification.permission === 'granted'){
+      try{
+        new Notification(title, { body: msg });
+      }catch(e){}
+    }
+    addToast(msg);
+  }
+
+  function checkAndTrigger(rem, now){
+    const due = new Date(rem.dueISO).getTime();
+    const remaining = due - now;
+    if(Array.isArray(rem.warnings)){
+      rem.warnings.forEach(d => {
+        const msBefore = d * 24 * 3600 * 1000;
+        if(remaining <= msBefore && rem.triggered && rem.triggered.days.indexOf(d) === -1 && remaining > 0){
+          rem.triggered.days.push(d);
+          triggerAlert(rem, 'warning', `${d} day${d===1?'':'s'}`);
+        }
+      });
+    }
+    if(remaining <= 0 && !rem.notified){
+      rem.notified = true;
+      triggerAlert(rem, 'due', '');
+    }
+  }
+
+  function render(){
+    remListEl.innerHTML = '';
+    const now = Date.now();
+    reminders.sort((a,b)=> new Date(a.dueISO)-new Date(b.dueISO));
+    reminders.forEach(rem => {
+      const li = document.createElement('li');
+      li.className = 'reminder';
+      li.dataset.id = rem.id;
+
+      const main = document.createElement('div');
+      main.className = 'rem-main';
+
+      const title = document.createElement('div');
+      title.className = 'rem-title';
+      title.textContent = rem.title || '(no title)';
+
+      const dueDate = new Date(rem.dueISO);
+      const remMeta = document.createElement('div');
+      remMeta.className = 'rem-meta';
+      const remainingMs = dueDate.getTime() - now;
+      remMeta.textContent = `Due: ${dueDate.toLocaleString()} • ${humanTime(remainingMs)}`;
+
+      const progWrap = document.createElement('div');
+      progWrap.className = 'progress-wrap';
+      const progBar = document.createElement('div');
+      progBar.className = 'progress-bar';
+
+      const total = Math.max(1, new Date(rem.dueISO).getTime() - (rem.createdAt || now));
+      const elapsed = Math.min(Math.max(0, now - (rem.createdAt || now)), total);
+      const pct = Math.round((elapsed / total) * 100);
+      progBar.style.width = pct + '%';
+      progWrap.appendChild(progBar);
+
+      const chips = document.createElement('div');
+      chips.className = 'warning-chips';
+      (rem.warnings || []).forEach(d => {
+        const c = document.createElement('div');
+        c.className = 'chip';
+        c.textContent = `${d}d`;
+        chips.appendChild(c);
+      });
+
+      main.appendChild(title);
+      main.appendChild(remMeta);
+      main.appendChild(progWrap);
+      main.appendChild(chips);
+
+      const controls = document.createElement('div');
+      controls.className = 'rem-controls';
+      const removeBtn = document.createElement('button');
+      removeBtn.className = 'delete';
+      removeBtn.textContent = 'Delete';
+      removeBtn.addEventListener('click', () => { removeReminder(rem.id); });
+
+      const snoozeBtn = document.createElement('button');
+      snoozeBtn.textContent = 'Snooze 10m';
+      snoozeBtn.addEventListener('click', () => { snoozeReminder(rem.id, 10); });
+
+      controls.appendChild(snoozeBtn);
+      controls.appendChild(removeBtn);
+
+      li.appendChild(main);
+      li.appendChild(controls);
+      remListEl.appendChild(li);
+    });
+    save();
+  }
+
+  function addReminder(){
+    const title = (remTitle.value || '').trim();
+    const when = remWhen.value;
+    if(!when){ addToast('Please choose date/time'); return; }
+    const whenISO = new Date(when).toISOString();
+    const boxes = Array.from(document.querySelectorAll('.preWarn'));
+    const warnings = boxes.filter(b=>b.checked).map(b => Number(b.value)).sort((a,b)=>b-a);
+    const r = {
+      id: uid(),
+      title: title || 'Reminder',
+      dueISO: whenISO,
+      createdAt: Date.now(),
+      warnings,
+      triggered: { days: [] },
+      notified: false
+    };
+    reminders.push(r);
+    remTitle.value = '';
+    remWhen.value = '';
+    boxes.forEach(b=>b.checked = false);
+    render();
+  }
+
+  function removeReminder(id){
+    reminders = reminders.filter(r => r.id !== id);
+    render();
+  }
+
+  function snoozeReminder(id, minutes){
+    const r = reminders.find(x=>x.id===id); if(!r) return;
+    const newDue = new Date(new Date(r.dueISO).getTime() + minutes*60000);
+    r.dueISO = newDue.toISOString();
+    r.triggered = { days: [] };
+    r.notified = false;
+    render();
+  }
+
+  function clearAll(){
+    reminders = [];
+    render();
+  }
+
+  function tick(){
+    const now = Date.now();
+    reminders.forEach(r => checkAndTrigger(r, now));
+    render();
+  }
+
+  addBtn.addEventListener('click', addReminder);
+  enableNotifBtn.addEventListener('click', requestNotifications);
+  clearAllBtn.addEventListener('click', () => { if(confirm('Remove all reminders?')) clearAll(); });
+
+  function startTick(){
+    if(tickInterval) clearInterval(tickInterval);
+    tickInterval = setInterval(tick, 1000);
+    tick(); 
+  }
+
+  function stopTick(){
+    if(tickInterval) clearInterval(tickInterval);
+    tickInterval = null;
+  }
+
+  load();
+  render();
+  startTick();
+
+  window.addEventListener('beforeunload', save);
+
+  window.aceitReminders = { reminders, addReminder, removeReminder, snoozeReminder, clearAll };
+})();
+</script>
+
+<script>
+  window.addEventListener('load', () => {
+    history.replaceState(null, null, window.location.href.split('#')[0]);
+    window.scrollTo(0, 0);
+  });
+</script>
+
+<script>
+    (function(){
+      const sel = document.getElementById('pageSelect');
+      sel.addEventListener('change', (e) => {
+        const v = e.target.value;
+        if(!v) return;
+        window.location.href = v;
+      });
+    })();
+  </script>
+</body>
+</html>

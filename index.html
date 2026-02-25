@@ -1,0 +1,157 @@
+<!-- 
+This file contains Group 9's entire code for BHSS Hackathon 2026!
+Members: Amanda (Planner), Lucas (Designer), Abhinav (Coder)
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AceIt — Home</title>
+  <link rel="stylesheet" href="mainmenu.css" />
+  <style>
+    .section .section-content {
+      display:flex;
+      gap:24px;
+      align-items:stretch;      
+      max-width:var(--max-width);
+      margin:0 auto;
+      padding:0 var(--pad);
+    }
+
+    .section .media { flex:1; min-width:220px; }
+
+    .section .media img {
+      width:100%;
+      height:auto;             
+      object-fit:unset;        
+      border-radius:0;         
+      box-shadow:none;         
+      display:block;
+    }
+
+    .section .text { flex:1; }
+
+    .media-left .media { order:0 } .media-left .text { order:1 }
+    .media-right .media { order:1 } .media-right .text { order:0 }
+
+    @media (max-width:800px){
+      .section .section-content { flex-direction:column; }
+      .section .media img { height:auto; } 
+    }
+
+
+    .page-select-wrap { display:flex; align-items:center; gap:8px; }
+    #pageSelect { padding:8px 10px; border-radius:8px; border:1px solid rgba(15,23,42,0.06); background:transparent; font-size:14px; }
+  </style>
+</head>
+<body>
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <div class="page-select-wrap" style="margin-right:12px;">
+        <label for="pageSelect" class="visually-hidden">Navigate</label>
+        <select id="pageSelect" aria-label="Navigate to page">
+          <option value="index.html" selected>Home</option>
+          <option value="timers.html">Study Timer</option>
+          <option value="reminders.html">Reminders</option>
+          <option value="goals.html">Goals</option>
+          <option value="backgroundnoise.html">Background Noise</option>
+        </select>
+      </div>
+
+      <div class="brand">
+        <img class="logo" src="logo.png" alt="AceIt logo" />
+        <div class="brand-text">
+          <h1 class="brand-title">AceIt</h1>
+          <div class="brand-sub">The Study App of Your Dreams</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="section section-hero" aria-labelledby="heroHeading">
+    <div class="section-content media-left">
+      <div class="media">
+        <img src="dream.png" alt="Calm study scene" />
+      </div>
+      <div class="text-tagline">
+        <h1 id="heroHeading" class="hero-title">Studying Made Dreamy</h1>
+        <p class="hero-lead muted"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-plain" aria-labelledby="whatWeDoHeading">
+    <div class="section-content media-right">
+      <div class="text">
+        <h1 id="whatWeDoHeading">What We Do</h1>
+        <h2 class="muted">AceIt offers a minimal, distraction-free toolkit to build better study habits: timers, reminders, background ambience and a simple goals tracker. Everything is designed to be calm and configurable.</h2>
+      </div>
+      <div class="media">
+        <img src="timer.png" alt="Study desk with coffee" />
+      </div>
+    </div>
+  </section>
+
+
+  <section class="section section-features" aria-labelledby="featuresHeading">
+    <div class="section-content media-right">
+      <div class="text">
+        <h1 id="featuresHeading">Features</h1>
+        <div class="features-grid" role="list" aria-label="Features list">
+          <article class="feature" role="listitem">
+            <div class="feature-title"><h2> Focused Timers </h2></div>
+            <h3 class="small muted">Work / break cycles with minimal UI and clear notifications.</h3>
+          </article>
+          <article class="feature" role="listitem">
+            <div class="feature-title"><h2> Layered Ambience </h2></div>
+            <h3 class="small muted">Stack background sounds to suit your focus.</h3>
+          </article>
+          <article class="feature" role="listitem">
+            <div class="feature-title"><h2> Goals and EXP </h2></div>
+            <h3 class="small muted">Simple checklist goals with EXP and a progress bar to reward consistency.</h3>
+          </article>
+        </div>
+      </div>
+
+      <div class="media">
+        <img class = "block-guy" src="blocks.png" alt="Features illustration" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-plain" aria-labelledby="accessibilityHeading">
+    <div class="container">
+      <h1 id="accessibilityHeading">Accessibility</h1>
+      <h2 class="muted">AceIt is designed to be usable for as many people as possible: clear contrast, large tappable targets, keyboard-accessible controls, and ARIA attributes where appropriate. If you need additional accommodations, contact us and we'll prioritize improvements.</h2>
+    </div>
+  </section>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-inner">
+      <div class="devs">
+        <strong><h2> Developers </h2></strong>
+        <div><h2>Group 9 — Amanda, Lucas, Abhinav</h2></div>
+      </div>
+      <div class="contact">
+        <strong><h2> Email </h2></strong>
+        <div><h2> <a href="mailto:you@example.com">you@example.com</a> </h2></div>
+      </div>
+      <div class="copyright">
+        <h3>&copy; AceIt — Built for BHSS Hackathon 2026</h3>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function(){
+      const sel = document.getElementById('pageSelect');
+      sel.addEventListener('change', (e) => {
+        const v = e.target.value;
+        if(!v) return;
+        window.location.href = v;
+      });
+    })();
+  </script>
+</body>
+</html>

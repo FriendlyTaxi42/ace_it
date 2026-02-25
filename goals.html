@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AceIt — Goals</title>
+  <link rel="stylesheet" href="mainmenu.css" />
+  <style>
+    .content { max-width:720px; margin:28px auto; padding:20px; border-radius:10px; background:#fff; }
+    .brand h1{margin:0;font-size:24px}
+    .controls-row { display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; margin-bottom:12px; }
+    input[type="text"]{ padding:8px 10px; border-radius:8px; border:1px solid rgba(15,23,42,0.06); min-width:220px; }
+    button { padding:8px 12px; border-radius:8px; border:1px solid rgba(15,23,42,0.06); background:transparent; cursor:pointer; }
+    ul.goal-list { list-style:none; padding:0; margin:10px 0 24px 0; }
+    li.goal {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:14px 12px;
+      border-radius:8px;
+      border:1px solid rgba(15,23,42,0.04);
+      margin-bottom:10px;
+      background: #FFEB99; 
+    }
+    li.goal label { flex:1; color:#0f172a; font-size:18px; font-weight:600; line-height:1.25; }
+    input[type="checkbox"].goal-check {
+      width:20px;
+      height:20px;
+      margin:0 4px 0 0;
+      accent-color: #ffeb99; 
+      transform:scale(1.05);
+    }
+    .muted { color:#6b7280; font-size:13px; text-align:center; margin-bottom:8px; }
+    .small { font-size:13px; color:#374151; }
+    .meta { display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap; margin-top:8px; }
+    .progress-wrap { width:100%; background:#eef2f7; border-radius:999px; height:14px; overflow:hidden; }
+    .progress-bar { height:100%; background:#3b82f6; width:0%; transition:width 360ms linear; }
+    .level-box { display:flex; gap:8px; align-items:center; font-weight:600; color:#0f172a; }
+    .ghost { background:transparent; border:1px solid rgba(15,23,42,0.04); padding:6px 8px; border-radius:8px; cursor:pointer; }
+    .delete { background:transparent; border:0; color:#ef4444; cursor:pointer; font-size:14px; }
+  </style>
+</head>
+<body>
+<header class="site-header" role="banner">
+    <div class="header-inner">
+      <div class="page-select-wrap" style="margin-right:12px;">
+        <label for="pageSelect" class="visually-hidden">Navigate</label>
+        <select id="pageSelect" aria-label="Navigate to page">
+          <option value="index.html">Home</option>
+          <option value="timers.html">Study Timer</option>
+          <option value="reminders.html">Reminders</option>
+          <option value="goals.html" selected>Goals</option>
+          <option value="backgroundnoise.html">Background Noise</option>
+        </select>
+      </div>
+
+      <div class="brand">
+        <img class="logo" src="logo.png" alt="AceIt logo" />
+        <div class="brand-text">
+          <h1 class="brand-title">AceIt</h1>
+          <div class="brand-sub">The Study App of Your Dreams</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+<main class="content" role="main" aria-labelledby="goalsHeading" style="background-color: #f5bd4e;">
+  <h2 id="goalsHeading" style="margin:0 0 8px 0;font-size:50px">Goals</h2>
+  <h2 style="font-size:25px; color: black">Add simple tasks. Completing tasks grants EXP and increases your level.</h2>
+
+  <div class="controls-row" aria-hidden="false">
+    <input id="newGoal" type="text" placeholder="Add a goal (e.g. Read chapter 3)" aria-label="New goal"  style="font-size:25px;"/>
+    <button id="addBtn" class="ghost" style="font-size:20px; background-color: #FFEB99" >Add</button>
+    <button id="clearBtn" class="ghost" title="Remove all completed"style="font-size:20px; background-color: #FFEB99" >Clear done</button>
+  </div>
+
+  <ul id="goals" class="goal-list" aria-live="polite"></ul>
+
+  <div class="meta">
+    <div class="small" style="font-size:20px; color: black" id="countText">0 goals • 0 done</div>
+    <div class="level-box" aria-hidden="false">
+      <div style="font-size:20px; color: black">Level <span id="level">1</span></div>
+      <div style="font-weight: 500; font-size:20px; color: black">EXP <span id="exp">0</span>/<span id="expNeed">100</span></div>
+    </div>
+  </div>
+
+  <div style="margin-top:12px">
+    <div class="progress-wrap" aria-hidden="false" aria-label="Experience progress">
+      <div id="xpBar" class="progress-bar" style="width:0%"></div>
+    </div>
+  </div>
+</main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-inner">
+      <div class="devs">
+        <strong><h2> Developers </h2></strong>
+        <div><h2>Group 9 — Amanda, Lucas, Abhinav</h2></div>
+      </div>
+      <div class="contact">
+        <strong><h2> Email </h2></strong>
+        <div><h2> <a href="mailto:you@example.com">you@example.com</a> </h2></div>
+      </div>
+      <div class="copyright">
+        <h3>&copy; AceIt — Built for BHSS Hackathon 2026</h3>
+      </div>
+    </div>
+  </footer>
+
+<script>
+(function(){
+
+  const GOAL_EXP = 10; 
+  const STORAGE_GOALS = 'aceit.goals.v1';
+  const STORAGE_PROFILE = 'aceit.profile.v1';
+
+  const el = {
+    newInput: document.getElementById('newGoal'),
+    addBtn: document.getElementById('addBtn'),
+    clearBtn: document.getElementById('clearBtn'),
+    list: document.getElementById('goals'),
+    countText: document.getElementById('countText'),
+    levelEl: document.getElementById('level'),
+    expEl: document.getElementById('exp'),
+    expNeedEl: document.getElementById('expNeed'),
+    xpBar: document.getElementById('xpBar')
+  };
+
+  let goals = []; 
+  let profile = { level: 1, exp: 0 }; 
+
+  function save(){
+    localStorage.setItem(STORAGE_GOALS, JSON.stringify(goals));
+    localStorage.setItem(STORAGE_PROFILE, JSON.stringify(profile));
+  }
+
+  function load(){
+    try {
+      const g = JSON.parse(localStorage.getItem(STORAGE_GOALS) || '[]');
+      const p = JSON.parse(localStorage.getItem(STORAGE_PROFILE) || '{}');
+      if(Array.isArray(g)) goals = g;
+      if(p && typeof p.level === 'number') profile = Object.assign({level:1,exp:0}, p);
+    } catch(e) {
+      goals = [];
+      profile = { level:1, exp:0 };
+    }
+  }
+
+  function expNeededFor(level){
+    return 100 * level; 
+  }
+
+  function render(){
+    el.list.innerHTML = '';
+    goals.forEach(item => {
+      const li = document.createElement('li');
+      li.className = 'goal';
+      const chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.checked = !!item.done;
+      chk.className = 'goal-check';
+      chk.setAttribute('aria-label', `Mark "${item.text}" done`);
+      chk.addEventListener('change', () => toggleDone(item.id, chk.checked));
+      const label = document.createElement('label');
+      label.textContent = item.text;
+      const del = document.createElement('button');
+      del.className = 'delete';
+      del.title = 'Delete';
+      del.textContent = '✕';
+      del.addEventListener('click', () => removeGoal(item.id));
+      li.appendChild(chk);
+      li.appendChild(label);
+      li.appendChild(del);
+      el.list.appendChild(li);
+    });
+
+    const total = goals.length;
+    const done = goals.filter(g => g.done).length;
+    el.countText.textContent = `${total} goals • ${done} done`;
+
+    el.levelEl.textContent = profile.level;
+    el.expEl.textContent = profile.exp;
+    const need = expNeededFor(profile.level);
+    el.expNeedEl.textContent = need;
+
+    const pct = Math.min(100, Math.round((profile.exp / need) * 100));
+    el.xpBar.style.width = pct + '%';
+
+    save();
+  }
+
+  function addGoal(text){
+    const trimmed = (text || '').trim();
+    if(!trimmed) return;
+    goals.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), text: trimmed, done: false });
+    el.newInput.value = '';
+    render();
+  }
+
+  function removeGoal(id){
+    const idx = goals.findIndex(g => g.id === id);
+    if(idx === -1) return;
+    if(goals[idx].done) awardExp(-GOAL_EXP);
+    goals.splice(idx,1);
+    render();
+  }
+
+  function toggleDone(id, isDone){
+    const g = goals.find(x => x.id === id);
+    if(!g) return;
+    if(isDone && !g.done){
+      g.done = true;
+      awardExp(GOAL_EXP);
+    } else if(!isDone && g.done){
+      g.done = false;
+      awardExp(-GOAL_EXP);
+    }
+    render();
+  }
+
+  function awardExp(delta){
+    profile.exp += delta;
+    while(profile.exp < 0 && profile.level > 1){
+      profile.level -= 1;
+      profile.exp += expNeededFor(profile.level);
+    }
+    if(profile.exp < 0) profile.exp = 0;
+
+    while(profile.exp >= expNeededFor(profile.level)){
+      profile.exp -= expNeededFor(profile.level);
+      profile.level += 1;
+    }
+  }
+
+  function removeCompleted(){
+    goals = goals.filter(g => !g.done);
+    render();
+  }
+
+  el.addBtn.addEventListener('click', () => addGoal(el.newInput.value));
+  el.newInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') { e.preventDefault(); addGoal(el.newInput.value); }});
+  el.clearBtn.addEventListener('click', removeCompleted);
+
+  load();
+  render();
+
+  window.aceitGoals = { addGoal, removeGoal, toggleDone, get profile(){ return profile }, get goals(){ return goals } };
+})();
+</script>
+
+<script>
+  window.addEventListener('load', () => {
+    history.replaceState(null, null, window.location.href.split('#')[0]);
+    window.scrollTo(0, 0);
+  });
+</script>
+<script>
+    (function(){
+      const sel = document.getElementById('pageSelect');
+      sel.addEventListener('change', (e) => {
+        const v = e.target.value;
+        if(!v) return;
+        window.location.href = v;
+      });
+    })();
+  </script>
+</body>
+</html>
